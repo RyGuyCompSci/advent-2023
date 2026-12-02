@@ -1,5 +1,6 @@
 import re
 
+
 def get_score(line):
     winners = line.split(" | ")[0].split(" ")
     numbers = line.split(" | ")[1].split(" ")
