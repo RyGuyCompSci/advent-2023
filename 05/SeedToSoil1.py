@@ -2,11 +2,11 @@ from collections import Counter
 
 
 def parse_line(input: str):
-    splits = input.split(" ")
-    return {"source": int(splits[1]), "destination": int(splits[0]), "range": int(splits[2])}
+    return [int(x) for x in input.split(" ")]
+
 
 def parse_map(f):
-    f.readline() # header
+    f.readline()  # header
     ranges = []
     while True:
         line = f.readline()
@@ -16,10 +16,24 @@ def parse_map(f):
         break
     return ranges
 
+
+def map_seed_to_location(seed: int, maps) -> int:
+    seed_value = seed
+    for mapping in maps:
+        for map in mapping:
+            dest = map[0]
+            source = map[1]
+            map_range = map[2]
+            if (source <= seed_value < (source + map_range)):
+                seed_value = (seed_value - source) + dest
+                break
+    return seed_value
+
+
 def main():
-    f = open("input.txt", "r")
+    f = open("test_input.txt", "r")
     seeds = [int(x) for x in f.readline().split("seeds: ")[1].split(" ")]
-    f.readline() # empty
+    f.readline()  # empty
 
     seed_to_soil_map = parse_map(f)
     soil_to_fertilizer_map = parse_map(f)
@@ -39,22 +53,10 @@ def main():
     ]
     seed_mappings = {}
     for seed in seeds:
-        seed_mappings[seed] = seed
-        for mapping in maps:
-            found_map = False
-            for map in mapping:
-                if found_map:
-                    continue
-                source = map["source"]
-                dest = map["destination"]
-                range = map["range"]
-                if(source <= seed_mappings[seed] and seed_mappings[seed] < (source + range)):
-                    seed_mappings[seed] = (seed_mappings[seed] - source) + dest
-                    found_map = True
-                    continue
+        seed_mappings[seed] = map_seed_to_location(seed, maps)
+    print(seed_mappings)
     counted = Counter(seed_mappings)
     print(counted.most_common()[-1:][0][1])
-
 
 
 main()
